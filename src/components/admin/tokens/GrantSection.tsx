@@ -101,13 +101,14 @@ export function GrantSection({ onChanged }: { onChanged?: () => void }) {
         <div className="space-y-1.5">
           <Label>شماره موبایل کاربر *</Label>
           <div className="relative">
-            <Phone className="absolute start-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+            {/* dir="ltr" → متن از چپ شروع می‌شود؛ آیکون و padding هم چپ (کلاس فیزیکی) */}
+            <Phone className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
             <Input
               dir="ltr"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="09xxxxxxxxx"
-              className="ps-10"
+              className="pl-10"
             />
           </div>
         </div>
@@ -192,13 +193,13 @@ export function TransactionsSection() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative flex-1 min-w-52">
-          <Search className="absolute start-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
           <Input
             dir="ltr"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             placeholder="فیلتر شماره موبایل در این صفحه..."
-            className="ps-10"
+            className="pl-10"
           />
         </div>
         <Select value={type} onValueChange={(v) => { setType(v); setPage(1); }}>

@@ -11,6 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import AppDialog from "@/components/ui/app-dialog";
 import { toast } from "@/hooks/use-toast";
 import { del, get, patch } from "@/lib/client/api";
+import { faNum } from "@/lib/client/persian";
 import { useAppStore } from "@/lib/client/store";
 import type { LeadMessageDTO, LeadStatus, LeadUserDTO } from "@/lib/modules/leads/service";
 import {
@@ -136,7 +137,7 @@ export default function LeadDetailDialog({
       headerExtra={lead ? <LeadStatusBadge status={lead.status} /> : undefined}
       footer={
         lead ? (
-          <div className="flex w-full items-center gap-2">
+          <div className="flex w-full flex-wrap items-center gap-2">
             <Button
               variant="outline"
               onClick={removeLead}
@@ -147,7 +148,7 @@ export default function LeadDetailDialog({
               {deleting ? <Loader2 className="size-4 animate-spin" /> : <Trash2 className="size-4" />}
               حذف لید
             </Button>
-            <div className="flex-1" />
+            <div className="min-w-0 flex-1" />
             <Button variant="outline" onClick={onClose} disabled={saving} className="rounded-xl font-bold" size="sm">
               بستن
             </Button>
@@ -204,8 +205,8 @@ export default function LeadDetailDialog({
           <section className="space-y-2">
             <div className="flex items-center justify-between">
               <h4 className="text-xs font-black">یادداشت خصوصی</h4>
-              <span className="text-[10px] text-muted-foreground tnum">
-                {note.length}/{MAX_NOTE}
+              <span className="text-[10px] text-muted-foreground tnum" dir="rtl">
+                {faNum(String(note.length))}/{faNum(String(MAX_NOTE))}
               </span>
             </div>
             <Textarea

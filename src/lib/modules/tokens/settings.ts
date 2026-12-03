@@ -81,10 +81,37 @@ export async function getTokenSettings(force = false): Promise<TokenEconomySetti
   return value;
 }
 
-/** ذخیره‌سازی تنظیمات (ادغام با وضعیت فعلی) — باطل‌کردن کش */
+/**
+ * ذخیره‌سازی تنظیمات (ادغام با وضعیت فعلی) — باطل‌کردن کش
+ *
+ * نکته‌ی حیاتی: ادغام zarinpal «عمیق» است — کلیدهای غایب/undefined از
+ * مقدار فعلی حفظ می‌شوند. بدنه‌ی JSON کلاینت اصلاً merchantId نمی‌فرستد
+ * (JSON.stringify مقدار undefined را حذف می‌کند)؛ با ادغام سطحی، کل
+ * شیء zarinpal جایگزین و «شناسه پذیرنده» پاک می‌شد (خرابی درگاه با
+ * هر ذخیره‌ی تنظیمات!). undefined = بدون تغییر؛ رشته خالی = پاک‌کردن.
+ */
 export async function saveTokenSettings(patch: unknown): Promise<TokenEconomySettings> {
   const current = await getTokenSettings(true);
-  const merged = sanitizeTokenSettings({ ...current, ...(patch as object) });
+  const p = (patch && typeof patch === "object" ? patch : {}) as Record<string, unknown>;
+
+  // سطح بالا: فقط کلیدهای حاضر (undefined = بدون تغییر)
+  const topPatch = Object.fromEntries(
+    Object.entries(p).filter(([k, v]) => k !== "zarinpal" && v !== undefined)
+  );
+
+  // zarinpal: ادغام عمیق — کلیدهای حاضر روی مقدار فعلی
+  let zpPatch: Record<string, unknown> | undefined;
+  if (p.zarinpal && typeof p.zarinpal === "object") {
+    zpPatch = Object.fromEntries(
+      Object.entries(p.zarinpal as Record<string, unknown>).filter(([, v]) => v !== undefined)
+    );
+  }
+
+  const merged = sanitizeTokenSettings({
+    ...current,
+    ...topPatch,
+    ...(zpPatch ? { zarinpal: { ...current.zarinpal, ...zpPatch } } : {}),
+  });
   await db.setting.upsert({
     where: { key: TOKEN_SETTINGS_KEY },
     create: { key: TOKEN_SETTINGS_KEY, value: JSON.stringify(merged), group: "tokens" },

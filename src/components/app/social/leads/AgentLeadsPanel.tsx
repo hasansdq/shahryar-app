@@ -132,7 +132,7 @@ export default function AgentLeadsPanel() {
 
       {/* ═══ فیلتر + جستجو ═══ */}
       <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
-        <div className="flex flex-1 gap-1 overflow-x-auto rounded-2xl border border-border/60 bg-card/70 p-1 no-scrollbar">
+        <div className="flex flex-1 gap-1 overflow-x-auto overscroll-x-contain rounded-2xl border border-border/60 bg-card/70 p-1 no-scrollbar">
           {FILTERS.map((f) => {
             const active = filter === f.key;
             const count = f.key === "ALL" ? stats?.total : stats?.[f.key as LeadStatus];
@@ -151,7 +151,7 @@ export default function AgentLeadsPanel() {
                     transition={{ type: "spring", bounce: 0.25, duration: 0.5 }}
                   />
                 )}
-                <span className="relative z-10">{f.label}</span>
+                <span className="relative z-10 whitespace-nowrap">{f.label}</span>
                 {count !== undefined && count > 0 ? (
                   <span className={`relative z-10 rounded-full px-1.5 py-0.5 text-[9px] font-black tnum ${active ? "bg-white/25 text-white" : "bg-muted text-muted-foreground"}`}>
                     {faNum(String(count))}
@@ -168,6 +168,7 @@ export default function AgentLeadsPanel() {
             onChange={(e) => setQ(e.target.value)}
             placeholder="جستجوی لید…"
             className="h-11 rounded-2xl border-border/70 bg-accent/40 pe-4 ps-10 text-sm focus-visible:border-primary/50 sm:h-10"
+            dir="rtl"
           />
         </div>
       </div>

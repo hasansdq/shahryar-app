@@ -16,6 +16,7 @@ node_modules
 # next.js
 /.next/
 /.next-prod/
+/.next-iso/
 /out/
 
 # production
@@ -97,3 +98,6 @@ docker-sim/
 /db/*
 !/db/schema.sql
 /public/uploads/
+/docs/worklog-archive.md
+/scripts/repo-cleanup.mjs
+/scripts/test-tab-scroll.js

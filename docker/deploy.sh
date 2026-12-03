@@ -19,13 +19,27 @@ ROOT="$(pwd)"
 # ─── پرچم‌ها ───
 DO_BACKUP=1
 DO_SEED=0
+UPDATE_ONLY=0
 for arg in "$@"; do
   case "$arg" in
     --no-backup) DO_BACKUP=0 ;;
     --seed)      DO_SEED=1 ;;
+    --update)    UPDATE_ONLY=1 ;;
     *) echo "آرگومان ناشناخته: $arg"; exit 1 ;;
   esac
 done
+
+# آپدیت سایت موجود نباید با مسیر داده اشتباه به نصب خالی تبدیل شود.
+if [ "$UPDATE_ONLY" = "1" ]; then
+  if [ "$DO_SEED" = "1" ] || [ "$DO_BACKUP" = "0" ]; then
+    echo "✗ --update با --seed یا --no-backup قابل ترکیب نیست."
+    exit 1
+  fi
+  if [ ! -s docker-data/custom.db ]; then
+    echo "✗ دیتابیس قبلی در docker-data/custom.db یافت نشد یا خالی است؛ آپدیت متوقف شد."
+    exit 1
+  fi
+fi
 
 # ─── پیش‌پردازش ───
 if [ ! -f .env.docker ]; then

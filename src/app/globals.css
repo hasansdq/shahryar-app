@@ -488,6 +488,39 @@
   scrollbar-width: none;
 }
 
+/* ═══ نوار تب اسکرول‌شوندهٔ موبایل (پروفایل و مشابه) ═══
+   fade لبه‌ها فقط وقتی محتوا ادامه دارد دیده می‌شوند؛
+   کلاس tabs-at-start/tabs-at-end با JS روی خود نوار set می‌شود.
+   نکته: fade ها sibling نوارند (نه فرزند) — با :has() یا کلاس روی والد. */
+.tabs-has-scroll .tabs-scroll-fade-start,
+.tabs-has-scroll .tabs-scroll-fade-end {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.tabs-has-scroll .tabs-scroll-fade-start {
+  opacity: 1;
+  background: linear-gradient(
+    to left,
+    var(--muted) 0%,
+    transparent 100%
+  );
+}
+.tabs-has-scroll .tabs-scroll-fade-end {
+  opacity: 1;
+  background: linear-gradient(
+    to right,
+    var(--muted) 0%,
+    transparent 100%
+  );
+}
+/* در RTL: scrollLeft منفی — «شروع» یعنی سمت راست کاملاً دیده می‌شود */
+.tabs-at-start .tabs-scroll-fade-start {
+  opacity: 0 !important;
+}
+.tabs-at-end .tabs-scroll-fade-end {
+  opacity: 0 !important;
+}
+
 /* ═══════════════════════════════════════════════════════════════════
    سیاست تایپوگرافی موبایل شهریار (عرض < 768px — فقط گوشی‌ها)
    ─────────────────────────────────────────────────────────────────

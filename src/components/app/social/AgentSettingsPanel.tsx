@@ -209,25 +209,25 @@ export default function AgentSettingsPanel({ onOpenLeads }: { onOpenLeads?: () =
     <div className="space-y-5 pb-2">
       {/* ═══ کارت وضعیت ایجنت ═══ */}
       <div
-        className={`relative overflow-hidden rounded-3xl border p-5 transition-colors ${
+        className={`relative overflow-hidden rounded-3xl border p-4 sm:p-5 transition-colors ${
           settings.enabled
             ? "border-violet-200/60 bg-gradient-to-l from-violet-50/80 to-transparent dark:border-violet-800/40 dark:from-violet-900/20"
             : "border-border/60 bg-muted/30"
         }`}
       >
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="flex min-w-0 items-start gap-4">
+        <div className="flex flex-wrap items-start justify-between gap-3 sm:gap-4">
+          <div className="flex min-w-0 flex-1 items-start gap-3 sm:gap-4">
             <div
-              className={`flex size-14 shrink-0 items-center justify-center rounded-2xl text-white shadow-lg transition-all ${
+              className={`flex size-12 shrink-0 items-center justify-center rounded-2xl text-white shadow-lg transition-all sm:size-14 ${
                 settings.enabled
                   ? "bg-gradient-to-br from-violet-500 to-purple-600 shadow-violet-500/25"
                   : "bg-muted-foreground/40"
               }`}
             >
-              <Bot className="size-7" />
+              <Bot className="size-6 sm:size-7" />
             </div>
             <div className="min-w-0">
-              <h3 className="flex flex-wrap items-center gap-2 font-black" dir="auto">
+              <h3 className="flex flex-wrap items-center gap-x-2 gap-y-1 font-black" dir="rtl">
                 {agentDisplayName}
                 <span
                   className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
@@ -239,37 +239,37 @@ export default function AgentSettingsPanel({ onOpenLeads }: { onOpenLeads?: () =
                   {settings.enabled ? "فعال و در خدمت" : "موقتاً خاموش"}
                 </span>
               </h3>
-              <p className="mt-1.5 text-xs leading-6 text-muted-foreground">
+              <p className="mt-1.5 text-xs leading-6 text-muted-foreground" dir="rtl">
                 {settings.enabled
                   ? `نماینده‌ی دیجیتال شما در شبکه‌ی شهریار — به سؤالات کاربران درباره‌ی مهارت‌ها و خدمات‌تان پاسخ می‌دهد.`
                   : `کاربران نمی‌توانند با ایجنت شما گفتگو کنند تا دوباره روشنش کنید؛ پروفایل شما دست‌نخورده می‌ماند.`}
               </p>
-              {stats ? (
-                <div className="mt-3 flex flex-wrap gap-4 text-[11px] text-muted-foreground tnum">
-                  <span className="inline-flex items-center gap-1">
-                    <FileText className="size-3.5" />
-                    {faNum(stats.items)} منبع دانش
-                  </span>
-                  <span className="inline-flex items-center gap-1">
-                    <BookOpen className="size-3.5" />
-                    {faNum(stats.totalChars.toLocaleString("en-US"))} کاراکتر
-                  </span>
-                  <span className="inline-flex items-center gap-1">
-                    <Sparkles className="size-3.5" />
-                    شخصی‌سازی {faNum(String(completion))}٪
-                  </span>
-                </div>
-              ) : null}
             </div>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex shrink-0 items-center gap-2.5 ps-1">
             <Label className="text-[11px] font-bold text-muted-foreground">
               {settings.enabled ? "روشن" : "خاموش"}
             </Label>
             <Switch checked={settings.enabled} onCheckedChange={(v) => update("enabled", v)} />
           </div>
         </div>
-        <div className="mt-4 flex flex-wrap gap-2">
+        {stats ? (
+          <div className="mt-3.5 grid grid-cols-1 gap-2 rounded-2xl bg-background/60 p-2.5 text-[11px] text-muted-foreground tnum sm:grid-cols-3 sm:gap-3 dark:bg-background/40">
+            <span className="inline-flex items-center gap-1.5">
+              <FileText className="size-3.5 shrink-0 text-violet-500" />
+              {faNum(stats.items)} منبع دانش
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <BookOpen className="size-3.5 shrink-0 text-violet-500" />
+              {faNum(stats.totalChars.toLocaleString("en-US"))} کاراکتر
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <Sparkles className="size-3.5 shrink-0 text-violet-500" />
+              شخصی‌سازی {faNum(String(completion))}٪
+            </span>
+          </div>
+        ) : null}
+        <div className="mt-4 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
           <Button
             onClick={testAgent}
             disabled={!settings.enabled}
@@ -284,7 +284,11 @@ export default function AgentSettingsPanel({ onOpenLeads }: { onOpenLeads?: () =
               لیدهای ایجنت
             </Button>
           ) : null}
-          <Button variant="outline" onClick={() => setView("profile")} className="rounded-xl font-bold">
+          <Button
+            variant="outline"
+            onClick={() => setView("profile")}
+            className="col-span-2 rounded-xl font-bold sm:col-span-1"
+          >
             <BookOpen className="size-4" />
             دانش ایجنت (تب جداگانه)
           </Button>
@@ -306,9 +310,9 @@ export default function AgentSettingsPanel({ onOpenLeads }: { onOpenLeads?: () =
               maxLength={MAX_NAME}
               placeholder={defaultName}
               className="rounded-xl"
-              dir="auto"
+              dir="rtl"
             />
-            <p className="text-[10px] leading-4 text-muted-foreground">
+            <p className="text-[10px] leading-4 text-muted-foreground" dir="rtl">
               خالی بماند: «{defaultName}»
             </p>
           </div>
@@ -320,9 +324,9 @@ export default function AgentSettingsPanel({ onOpenLeads }: { onOpenLeads?: () =
               maxLength={MAX_GREETING}
               placeholder={`سلام! من نماینده‌ی دیجیتالِ ${firstName} هستم؛ هر چیزی درباره‌ی تخصص‌ها و خدماتش می‌خواهی بپرس…`}
               className="min-h-24 rounded-xl"
-              dir="auto"
+              dir="rtl"
             />
-            <p className="text-left text-[10px] text-muted-foreground tnum">
+            <p className="text-end text-[10px] text-muted-foreground tnum" dir="rtl">
               {faNum(String(settings.greeting.length))} / {faNum(String(MAX_GREETING))}
             </p>
           </div>
@@ -360,8 +364,8 @@ export default function AgentSettingsPanel({ onOpenLeads }: { onOpenLeads?: () =
                   <Icon className="size-5" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-sm font-black">{opt.label}</p>
-                  <p className="mt-0.5 text-[11px] leading-5 text-muted-foreground">{opt.description}</p>
+                  <p className="text-sm font-black" dir="rtl">{opt.label}</p>
+                  <p className="mt-0.5 text-[11px] leading-5 text-muted-foreground" dir="rtl">{opt.description}</p>
                 </div>
               </button>
             );
@@ -407,9 +411,9 @@ export default function AgentSettingsPanel({ onOpenLeads }: { onOpenLeads?: () =
               maxLength={MAX_INSTRUCTIONS}
               placeholder={"مثال:\n- قیمت‌ها را همیشه دقیق و بدون تخمیم بگو\n- اول از همه سابقه‌ی ۱۰ ساله‌ام در پسته را مطرح کن\n- اگر کسی نمونه‌کار خواست، به گفتگوی مستقیم هدایتش کن"}
               className="min-h-32 rounded-xl"
-              dir="auto"
+              dir="rtl"
             />
-            <p className="flex items-center justify-between text-[10px] text-muted-foreground">
+            <p className="flex flex-wrap items-center justify-between gap-1 text-[10px] text-muted-foreground" dir="rtl">
               <span>ایجنت این‌ها را مثل قانون اجرا می‌کند</span>
               <span className="tnum">{faNum(String(settings.instructions.length))} / {faNum(String(MAX_INSTRUCTIONS))}</span>
             </p>
@@ -424,9 +428,9 @@ export default function AgentSettingsPanel({ onOpenLeads }: { onOpenLeads?: () =
               maxLength={MAX_FORBIDDEN}
               placeholder="مثال: قیمت‌های رقبا، مشتری‌های خاص، سیاست، مذاکرات در جریان…"
               className="min-h-20 rounded-xl"
-              dir="auto"
+              dir="rtl"
             />
-            <p className="flex items-center justify-between text-[10px] text-muted-foreground">
+            <p className="flex flex-wrap items-center justify-between gap-1 text-[10px] text-muted-foreground" dir="rtl">
               <span>با ویرگول یا خط جدید جدا کنید</span>
               <span className="tnum">{faNum(String(settings.forbidden.length))} / {faNum(String(MAX_FORBIDDEN))}</span>
             </p>
@@ -452,7 +456,7 @@ export default function AgentSettingsPanel({ onOpenLeads }: { onOpenLeads?: () =
                 maxLength={80}
                 placeholder={["خودت و صاحبت را معرفی کن", "چه مهارت‌ها و سوابقی دارد؟", "برای پروژه‌ی من مناسب است؟", "بهترین راه همکاری با او چیست؟"][i] || "سؤال پیشنهادی…"}
                 className="flex-1 rounded-xl"
-                dir="auto"
+                dir="rtl"
               />
               <button
                 type="button"
@@ -524,12 +528,12 @@ export default function AgentSettingsPanel({ onOpenLeads }: { onOpenLeads?: () =
       </SettingsSection>
 
       {/* ═══ نوار ذخیره ═══ */}
-      <div className="sticky bottom-20 z-10 flex items-center gap-2 rounded-2xl border border-border/60 bg-card/90 p-3 shadow-lg backdrop-blur-md md:bottom-4">
-        <div className="min-w-0 flex-1">
-          <p className="text-xs font-bold">
+      <div className="sticky bottom-20 z-10 flex flex-wrap items-center gap-2 rounded-2xl border border-border/60 bg-card/90 p-3 shadow-lg backdrop-blur-md md:bottom-4">
+        <div className="min-w-[140px] flex-1">
+          <p className="text-xs font-bold" dir="rtl">
             {dirty ? "تغییرات ذخیره نشده دارید" : "همه‌چیز ذخیره شده"}
           </p>
-          <p className="mt-0.5 text-[10px] text-muted-foreground">
+          <p className="mt-0.5 text-[10px] leading-4 text-muted-foreground" dir="rtl">
             {dirty
               ? "تا ذخیره نکنید، ایجنت با تنظیمات قبلی پاسخ می‌دهد"
               : "تنظیمات از همین لحظه روی پاسخ‌های ایجنت اعمال می‌شود"}

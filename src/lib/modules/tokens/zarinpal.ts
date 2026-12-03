@@ -80,7 +80,7 @@ export async function zarinpalRequest(params: {
     return { ok: false, error: "شناسه پذیرنده زرین‌پال تنظیم نشده است (۳۶ کاراکتر)" };
   }
   if (!Number.isFinite(amountRial) || amountRial < 1000) {
-    return { ok: false, error: "مبلغ پرداخت نامعتبر است (حداقل ۱۰۰ ریال)" };
+    return { ok: false, error: "مبلغ پرداخت نامعتبر است (حداقل ۱٬۰۰۰ ریال)" };
   }
   if (!/^https?:\/\/.{3,}/.test(callbackUrl)) {
     return { ok: false, error: "آدرس بازگشت (Callback) نامعتبر است" };

@@ -258,11 +258,11 @@ export default function TokenWalletView() {
                   setChargeInput(digits ? Number(digits).toLocaleString("en-US") : "");
                 }}
                 inputMode="numeric"
-                placeholder="مثلاً 1,000,000"
+                placeholder="1,000,000"
                 dir="ltr"
-                className="w-full h-13 rounded-2xl border-2 border-border/70 bg-background px-4 ps-4 pe-16 text-lg font-black tracking-wide outline-none transition-colors focus:border-amber-500/70 tabular-nums"
+                className="w-full h-13 rounded-2xl border-2 border-border/70 bg-background pl-4 pr-16 text-lg font-black tracking-wide outline-none transition-colors focus:border-amber-500/70 tabular-nums"
               />
-              <span className="absolute end-4 top-1/2 -translate-y-1/2 text-xs font-bold text-muted-foreground">توکن</span>
+              <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-muted-foreground">توکن</span>
             </div>
           </div>
 

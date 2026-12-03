@@ -245,14 +245,14 @@ export default function SecurityTab({
                 type={showPass ? "text" : "password"}
                 value={enableForm.password}
                 onChange={(e) => setEnableForm({ ...enableForm, password: e.target.value })}
-                className="rounded-xl pr-4 pl-11" dir="ltr"
+                className="rounded-xl pe-4 ps-11 text-left" dir="ltr"
                 placeholder="حداقل ۸ کاراکتر شامل حرف و عدد"
                 autoFocus
               />
               <button
                 type="button"
                 onClick={() => setShowPass(!showPass)}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                className="absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                 aria-label={showPass ? "پنهان‌کردن رمز" : "نمایش رمز"}
               >
                 {showPass ? <EyeOff className="w-4.5 h-4.5" style={{ width: 18, height: 18 }} /> : <Eye className="w-4.5 h-4.5" style={{ width: 18, height: 18 }} />}
@@ -265,7 +265,7 @@ export default function SecurityTab({
               type={showPass ? "text" : "password"}
               value={enableForm.confirm}
               onChange={(e) => setEnableForm({ ...enableForm, confirm: e.target.value })}
-              className="rounded-xl" dir="ltr"
+              className="rounded-xl text-left" dir="ltr"
             />
           </div>
           <p className="text-[11px] text-muted-foreground leading-relaxed">
@@ -297,8 +297,8 @@ export default function SecurityTab({
             <Input
               type="password"
               value={disableForm.currentPassword}
-              onChange={(e) => setDisableForm({ currentPassword: e.target.value })}
-              className="rounded-xl" dir="ltr"
+              onChange={(e) => setDisableForm({ ...disableForm, currentPassword: e.target.value })}
+              className="rounded-xl text-left" dir="ltr"
               autoFocus
             />
           </div>

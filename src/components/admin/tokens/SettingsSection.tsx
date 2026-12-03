@@ -43,6 +43,9 @@ function NumberField({
   label: string; hint?: string; value: number;
   onChange: (n: number) => void; icon?: React.ReactNode; dir?: "ltr" | "rtl"; suffix?: string;
 }) {
+  // ورودی dir="ltr" متن را از چپ شروع می‌کند → واحد باید «سمت راست» بایستد و
+  // padding همان سمت رزرو شود (کلاس‌های فیزیکی؛ منطقی‌ها با dir ورودی قفل می‌شوند)
+  const unitSide = dir === "ltr";
   return (
     <div className="space-y-1.5">
       <Label className="flex items-center gap-1.5">
@@ -53,10 +56,13 @@ function NumberField({
           dir={dir} inputMode="numeric"
           value={String(value)}
           onChange={(e) => onChange(Number(e.target.value.replace(/[^0-9]/g, "")) || 0)}
-          className={suffix ? "pe-14" : undefined}
+          className={suffix ? (unitSide ? "pr-14" : "pl-14") : undefined}
         />
         {suffix && (
-          <span className="absolute end-3 top-1/2 -translate-y-1/2 text-[11px] font-bold text-muted-foreground">{suffix}</span>
+          <span className={cn(
+            "absolute top-1/2 -translate-y-1/2 text-[11px] font-bold text-muted-foreground",
+            unitSide ? "right-3" : "left-3"
+          )}>{suffix}</span>
         )}
       </div>
       {hint && <p className="text-[11px] text-muted-foreground leading-relaxed">{hint}</p>}
@@ -292,8 +298,11 @@ export default function SettingsSection({ onChanged }: { onChanged?: () => void 
               dir="ltr"
               value={form.zarinpal.callbackUrl}
               onChange={(e) => setForm({ ...form, zarinpal: { ...form.zarinpal, callbackUrl: e.target.value } })}
-              placeholder="خالی = خودکار از دامنه‌ی درخواست (پیشنهادی)"
+              placeholder="https://example.com/api/tokens/verify"
             />
+            <p className="text-[11px] text-muted-foreground">
+              خالی بگذارید تا خودکار از دامنه‌ی درخواست ساخته شود (پیشنهادی)
+            </p>
           </div>
           <div className="sm:col-span-2 rounded-2xl bg-accent/40 px-4 py-3 flex items-center justify-between">
             <div className="flex items-center gap-3">

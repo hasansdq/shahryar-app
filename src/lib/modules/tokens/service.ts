@@ -7,15 +7,14 @@
 // ═══════════════════════════════════════════════════════════════
 import { db } from "@/lib/db";
 import { getTokenSettings } from "./settings";
-import { getUserUsageAnalytics } from "./usage";
+import { getUserUsageAnalytics, tehranMidnightUtc } from "./usage";
 import type { WalletSummaryDto, WalletTransactionDto } from "./types";
 
 const TX_PAGE_SIZE = 30;
 
+/** نیمه‌شب تهرانِ امروز — مستقل از TZ میزبان (پایدار در docker/dev) */
 function startOfToday(): Date {
-  const d = new Date();
-  d.setHours(0, 0, 0, 0);
-  return d;
+  return tehranMidnightUtc(1);
 }
 
 /**
@@ -66,7 +65,10 @@ export async function ensureWallet(userId: string) {
 export interface GrantInput {
   userId: string;
   amount: number; // علامت‌دار
-  type: "purchase" | "daily_bonus" | "admin_grant" | "admin_deduct" | "refund" | "economy_upgrade";
+  // «daily_bonus» عمداً در این اتحاد نیست — پاداش روزانه فقط از مسیر
+  // claimDailyBonus (تراکنش اتمیک + تصاحب شرطیِ روز) اعمال می‌شود تا
+  // هیچ مسیری نتواند بدون تصاحب روز، اعطای تکراری ثبت کند.
+  type: "purchase" | "admin_grant" | "admin_deduct" | "refund" | "economy_upgrade";
   feature?: string | null;
   refId?: string | null;
   note?: string | null;
@@ -79,15 +81,24 @@ export async function applyGrant(input: GrantInput): Promise<{ balance: number }
 
   const wallet = await ensureWallet(input.userId);
 
+  // آمار مادام‌العمر — فقط نوع درست شمرده می‌شود:
+  //  • هدیه‌ها (پاداش روزانه/مدیریتی/ارتقا) → lifetimeGranted
+  //  • خرید → lifetimePurchased (خرید «هدیه» نیست!)
+  //  • بازگشت توکن → کاهش lifetimeSpent (مصرف قبلی جبران می‌شود)
+  //  • کسر مدیریتی «مصرف AI» نیست → lifetimeSpent دست نمی‌خورد
+  const isGift =
+    amount > 0 &&
+    (input.type === "admin_grant" || input.type === "economy_upgrade");
+  const isRefund = amount > 0 && input.type === "refund";
+
   const result = await db.$transaction(async (tx) => {
     const w = await tx.tokenWallet.update({
       where: { userId: input.userId },
       data: {
         balance: { increment: amount },
-        lifetimeGranted: amount > 0 ? { increment: amount } : undefined,
+        lifetimeGranted: isGift ? { increment: amount } : undefined,
         lifetimePurchased: input.type === "purchase" && amount > 0 ? { increment: amount } : undefined,
-        lifetimeSpent: input.type === "admin_deduct" && amount < 0 ? { increment: -amount } : undefined,
-        lastDailyBonusAt: input.type === "daily_bonus" ? new Date() : undefined,
+        lifetimeSpent: isRefund ? { decrement: amount } : undefined,
       },
     });
     await tx.tokenTransaction.create({
@@ -115,24 +126,134 @@ export async function isDailyBonusAvailable(userId: string): Promise<boolean> {
   return wallet.lastDailyBonusAt < startOfToday();
 }
 
-/** دریافت پاداش روزانه — idempotent در برابر روز */
-export async function claimDailyBonus(userId: string): Promise<{ granted: number; balance: number }> {
-  const settings = await getTokenSettings();
-  const amount = settings.enabled ? settings.dailyBonus : 0;
-  if (amount <= 0) return { granted: 0, balance: (await ensureWallet(userId)).balance };
+/**
+ * خطاهای گذرای قفلِ نویس/بارِ هم‌زمان SQLite — کدها: P2034 (تداخل
+ * نوشتن)، P2028 (انقضای تراکنش تعاملی زیر بار)، P2024 (خستگی pool)
+ * و پیام‌های «database is locked»/«Socket timeout». retry امن است چون
+ * کل عملیات یا کامل rollback شده (تصاحب روز هم برمی‌گردد) یا commit
+ * شده و تلاش بعدی شرطِ «امروز» را برآورده نمی‌کند → granted: 0
+ * (idempotent).
+ */
+function isTransientWriteConflict(err: unknown): boolean {
+  const e = err as { code?: string; message?: string };
+  if (e?.code === "P2034") return true; // write conflict / deadlock — قابل تلاش مجدد
+  if (e?.code === "P2028") return true; // انقضای تراکنش تعاملی زیر بار — retry ایمن است
+  if (e?.code === "P2024") return true; // خستگی موقت pool اتصال — گذرا
+  const msg = (e?.message || "").toLowerCase();
+  return (
+    msg.includes("database is locked") ||
+    msg.includes("sqlite_busy") ||
+    msg.includes("socket timeout") || // انتظار روی قفل نویسِ SQLite
+    msg.includes("write conflict") ||
+    msg.includes("deadlock")
+  );
+}
 
-  const available = await isDailyBonusAvailable(userId);
-  if (!available) {
-    return { granted: 0, balance: (await ensureWallet(userId)).balance };
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// ─── صفِ درون‌پردازه‌ایِ پاداش روزانه (per-user) ───
+// SQLite فقط یک نویسنده‌ی هم‌زمان دارد؛ تراکنش‌های موازیِ «یک کاربر»
+// (دابل‌کلیک/ضرب‌های پشت‌سرهم) بدون هماهنگی روی قفل نویس گره می‌خورند
+// و به Socket timeout های چندثانیه‌ای می‌انجامند. این صف ادعا‌های
+// همان کاربر را سریال می‌کند تا بازنده‌ها به‌جای انتظار روی قفل،
+// سریع «قبلاً دریافت کرده‌اید» بگیرند (سرور تک‌نمونه‌ای است — صف
+// درون‌پردازه‌ای همان‌جا که قفل SQLite رقابت ایجاد می‌کند، نقش‌آفرین است).
+const dailyBonusLocks = new Map<string, Promise<unknown>>();
+
+async function withDailyBonusLock<T>(userId: string, fn: () => Promise<T>): Promise<T> {
+  const prev = dailyBonusLocks.get(userId) ?? Promise.resolve();
+  // حتی شکستِ درخواست قبلی نباید صف را بشکند → fn در هر دو حالت اجرا می‌شود
+  const run = prev.then(fn, fn);
+  dailyBonusLocks.set(userId, run);
+  try {
+    // await واقعی لازم است تا finally پس از پایان کار اجرا شود (نه پیش از آن)
+    return await run;
+  } finally {
+    if (dailyBonusLocks.get(userId) === run) dailyBonusLocks.delete(userId);
   }
+}
 
-  const res = await applyGrant({
-    userId,
-    amount,
-    type: "daily_bonus",
-    note: "پاداش روزانه حضور",
+/**
+ * دریافت پاداش روزانه — «یک» تراکنشِ اتمیک کامل:
+ *  ۱) تصاحبِ شرطیِ امروز (lastDailyBonusAt) + افزایش موجودی و آمار
+ *     هدیه‌ها در «یک» نوشتنِ شرطی — در درخواست‌های هم‌زمان فقط نخستین
+ *     درخواستِ commit‌شده شرط را برآورده می‌کند → دریافت چندباره ناممکن است.
+ *  ۲) ثبت رکورد تراکنش در همان تراکنش دیتابیس.
+ * شکست در هر مرحله → rollback کامل (حتی تصاحب امروز) → کاربر می‌تواند
+ * بلافاصله دوباره تلاش کند. وجود کیف پول هم پیش از عملیات تضمین می‌شود.
+ */
+export async function claimDailyBonus(userId: string): Promise<{ granted: number; balance: number }> {
+  // صفِ per-user: درخواست‌های هم‌زمانِ همین کاربر سریال می‌شوند تا
+  // تراکنش‌های موازی روی قفل نویسِ SQLite گره نخورند (توضیح بالا)
+  return withDailyBonusLock(userId, async () => {
+    // وجود کیف پول پیش از عملیات — ساختِ idempotent و رقابت‌ایمن
+    // (هدیه خوش‌آمد فقط در اولین ساختِ واقعی اعمال می‌شود)
+    const wallet = await ensureWallet(userId);
+
+    const settings = await getTokenSettings();
+    const amount = settings.enabled ? Math.round(settings.dailyBonus) : 0;
+    if (amount <= 0) return { granted: 0, balance: wallet.balance };
+
+    const today = startOfToday();
+    const now = new Date();
+
+    // retry محدود برای خطاهای گذرای قفلِ نویس (SQLite بدون WAL) — امن است
+    // چون عملیات شرطی/idempotent است (توضیح در isTransientWriteConflict)
+    const MAX_ATTEMPTS = 3;
+    for (let attempt = 1; ; attempt++) {
+      try {
+        return await db.$transaction(async (tx) => {
+          // ۱) تصاحب امروز + افزایش موجودی/آمار در «یک» نوشتنِ شرطی واحد —
+          //    فقط اگر امروز هنوز دریافت نشده باشد این ردیف تغییر می‌کند
+          const claim = await tx.tokenWallet.updateMany({
+            where: {
+              userId,
+              OR: [{ lastDailyBonusAt: null }, { lastDailyBonusAt: { lt: today } }],
+            },
+            data: {
+              lastDailyBonusAt: now,
+              balance: { increment: amount },
+              lifetimeGranted: { increment: amount },
+            },
+          });
+          if (claim.count !== 1) {
+            // امروز قبلاً دریافت شده یا رقابت با درخواست موازی باخته شد —
+            // هیچ ردیفی تغییر نکرد؛ موجودی لحظه‌ای برای پاسخ خوانده می‌شود
+            const current = await tx.tokenWallet.findUnique({ where: { userId } });
+            return { granted: 0, balance: current?.balance ?? wallet.balance };
+          }
+
+          // ۲) موجودی جدید در همان تراکنش (نمای خودِ تراکنش)
+          const updated = await tx.tokenWallet.findUnique({ where: { userId } });
+          if (!updated) {
+            // کیف پول میان‌عملیات حذف شده — شکست → rollback کامل
+            throw new Error("کیف پول کاربر پیش از ثبت پاداش حذف شد");
+          }
+
+          // ۳) رکورد تراکنش — شکست در این مرحله «همه‌ی» تغییرات (از جمله
+          //    تصاحب امروز) را برمی‌گرداند → کاربر می‌تواند دوباره تلاش کند
+          await tx.tokenTransaction.create({
+            data: {
+              walletId: updated.id,
+              userId,
+              type: "daily_bonus",
+              amount,
+              balanceAfter: updated.balance,
+              note: "پاداش روزانه حضور",
+            },
+          });
+
+          return { granted: amount, balance: updated.balance };
+        });
+      } catch (err) {
+        if (attempt < MAX_ATTEMPTS && isTransientWriteConflict(err)) {
+          await sleep(60 * attempt); // عقب‌نشینی کوتاه پیش از تلاش مجدد
+          continue;
+        }
+        throw err;
+      }
+    }
   });
-  return { granted: amount, balance: res.balance };
 }
 
 /** خلاصه کامل کیف پول برای UI کاربر — موجودی، قیمت‌گذاری، تحلیل مصرف و دفتر */

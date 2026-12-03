@@ -231,7 +231,7 @@ export default function ProfileSocialEditor() {
           <Users className="size-5 text-primary" />
           هویت حرفه‌ای
         </h3>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="space-y-2">
             <Label>عنوان شغلی *</Label>
             <Input
@@ -240,6 +240,7 @@ export default function ProfileSocialEditor() {
               maxLength={80}
               placeholder="مثلاً: توسعه‌دهنده موبایل | طراح رابط کاربری"
               className="rounded-xl"
+              dir="rtl"
             />
           </div>
           <div className="space-y-2">
@@ -250,6 +251,7 @@ export default function ProfileSocialEditor() {
               maxLength={40}
               placeholder="رفسنجان"
               className="rounded-xl"
+              dir="rtl"
             />
           </div>
         </div>
@@ -260,9 +262,10 @@ export default function ProfileSocialEditor() {
             onChange={(e) => setForm({ ...form, bio: e.target.value })}
             maxLength={800}
             className="min-h-24 rounded-xl"
+            dir="rtl"
             placeholder="تجربه‌ها، تخصص‌ها و چیزی که شما را متمایز می‌کند… (برای معرفی بهتر توسط ایجنتتان هم استفاده می‌شود)"
           />
-          <p className="text-left text-[10px] text-muted-foreground tnum">{faNum(form.bio.length)}/۸۰۰</p>
+          <p className="text-end text-[10px] text-muted-foreground tnum" dir="rtl">{faNum(form.bio.length)}/۸۰۰</p>
         </div>
 
         {/* مهارت‌ها */}
@@ -281,6 +284,7 @@ export default function ProfileSocialEditor() {
               maxLength={40}
               placeholder="مثلاً: React، حسابداری، تدریس…"
               className="rounded-xl"
+              dir="rtl"
             />
             <Button onClick={addSkill} variant="outline" className="shrink-0 rounded-xl" disabled={!newSkill.trim()}>
               <Plus className="size-4" />
@@ -336,6 +340,7 @@ export default function ProfileSocialEditor() {
               maxLength={40}
               placeholder="مثلاً: استارتاپ، پسته، هوش مصنوعی…"
               className="rounded-xl"
+              dir="rtl"
             />
             <Button onClick={addInterest} variant="outline" className="shrink-0 rounded-xl" disabled={!newInterest.trim()}>
               <Plus className="size-4" />
@@ -419,24 +424,27 @@ export default function ProfileSocialEditor() {
               maxLength={40}
               placeholder="برچسب (مثلاً نمونه‌کارها)"
               className="rounded-xl sm:w-44"
+              dir="rtl"
             />
-            <Input
-              value={l.url}
-              onChange={(e) => setForm((f) => ({ ...f, links: f.links.map((x, j) => (j === i ? { ...x, url: e.target.value } : x)) }))}
-              maxLength={300}
-              placeholder="https://…"
-              dir="ltr"
-              className="flex-1 rounded-xl"
-            />
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => setForm((f) => ({ ...f, links: f.links.filter((_, j) => j !== i) }))}
-              className="shrink-0 rounded-xl text-destructive hover:bg-destructive/10"
-              aria-label="حذف لینک"
-            >
-              <Trash2 className="size-4" />
-            </Button>
+            <div className="flex flex-1 gap-2">
+              <Input
+                value={l.url}
+                onChange={(e) => setForm((f) => ({ ...f, links: f.links.map((x, j) => (j === i ? { ...x, url: e.target.value } : x)) }))}
+                maxLength={300}
+                placeholder="https://…"
+                dir="ltr"
+                className="flex-1 rounded-xl text-left"
+              />
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setForm((f) => ({ ...f, links: f.links.filter((_, j) => j !== i) }))}
+                className="shrink-0 self-center rounded-xl text-destructive hover:bg-destructive/10"
+                aria-label="حذف لینک"
+              >
+                <Trash2 className="size-4" />
+              </Button>
+            </div>
           </div>
         ))}
         {form.links.length < 6 ? (
@@ -570,6 +578,7 @@ function ListEditor<T extends object>({
                   maxLength={fields[0].max}
                   placeholder={fields[0].placeholder}
                   className="h-9 rounded-lg"
+                  dir="rtl"
                 />
               </div>
               <div className="space-y-1.5 sm:col-span-2">
@@ -580,11 +589,12 @@ function ListEditor<T extends object>({
                   maxLength={fields[1].max}
                   placeholder={fields[1].placeholder}
                   className="h-9 rounded-lg"
+                  dir="rtl"
                 />
               </div>
             </div>
           ) : (
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {fields.map((f) => (
                 <div key={f.key} className="space-y-1.5">
                   <Label className="text-xs">{f.label}</Label>
@@ -594,6 +604,7 @@ function ListEditor<T extends object>({
                     maxLength={f.max}
                     placeholder={f.placeholder}
                     className="h-9 rounded-lg"
+                    dir="rtl"
                   />
                 </div>
               ))}
@@ -650,6 +661,7 @@ function ListEditor<T extends object>({
                 maxLength={600}
                 placeholder={notePlaceholder || "شرح مختصر فعالیت…"}
                 className="min-h-16 rounded-lg text-sm"
+                dir="rtl"
               />
             </div>
           ) : null}

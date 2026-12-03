@@ -343,6 +343,7 @@ function AddKnowledgeDialog({ open, onClose, onAdded }: { open: boolean; onClose
             maxLength={80}
             placeholder="مثلاً: رزومه‌ی من، خدمات و تعرفه‌ها، بیوگرافی حرفه‌ای…"
             className="rounded-xl"
+            dir="rtl"
           />
         </div>
 
@@ -354,9 +355,10 @@ function AddKnowledgeDialog({ open, onClose, onAdded }: { open: boolean; onClose
               onChange={(e) => setContent(e.target.value)}
               maxLength={MAX_CONTENT}
               className="min-h-40 rounded-xl"
+              dir="rtl"
               placeholder="اینجا بنویسید یا paste کنید…&#10;مثلاً: من ۵ سال تجربه‌ی طراحی لوگو دارم؛ با ابزارهای Illustrator و Figma کار می‌کنم و تا حالا برای ۳۰ برند در رفسنجان هویت بصری ساخته‌ام…"
             />
-            <p className="text-left text-[10px] text-muted-foreground tnum">
+            <p className="text-end text-[10px] text-muted-foreground tnum" dir="rtl">
               {faNum(content.length.toLocaleString("en-US"))} / {faNum(MAX_CONTENT.toLocaleString("en-US"))}
             </p>
           </div>
@@ -445,7 +447,7 @@ function EditKnowledgeDialog({ item, onClose, onSaved }: { item: KnowledgeItemDa
       <div className="space-y-4">
         <div className="space-y-2">
           <Label>عنوان</Label>
-          <Input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={80} className="rounded-xl" />
+          <Input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={80} className="rounded-xl" dir="rtl" />
         </div>
         <div className="space-y-2">
           <Label>محتوا</Label>
@@ -454,8 +456,9 @@ function EditKnowledgeDialog({ item, onClose, onSaved }: { item: KnowledgeItemDa
             onChange={(e) => setContent(e.target.value)}
             maxLength={MAX_CONTENT}
             className="min-h-40 rounded-xl"
+            dir="rtl"
           />
-          <p className="text-left text-[10px] text-muted-foreground tnum">
+          <p className="text-end text-[10px] text-muted-foreground tnum" dir="rtl">
             {faNum(content.length.toLocaleString("en-US"))} / {faNum(MAX_CONTENT.toLocaleString("en-US"))}
           </p>
         </div>
