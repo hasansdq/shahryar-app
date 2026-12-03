@@ -25,9 +25,11 @@
 # ═══════════════════════════════════════════════════════════════
 
 ARG NODE_VERSION=22
+# Override the registry without changing the Node/Debian version.
+ARG NODE_IMAGE=node:${NODE_VERSION}-bookworm-slim
 
 # ─────────────────────────── base ───────────────────────────
-FROM node:${NODE_VERSION}-bookworm-slim AS base
+FROM ${NODE_IMAGE} AS base
 ENV NEXT_TELEMETRY_DISABLED=1
 # openssl برای موتور پایگاه‌داده Prisma 6 روی Debian slim الزامی است
 # (تشخیص/بارگذاری engine بدون کتابخانه‌های OpenSSL شکست می‌خورد —

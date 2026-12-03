@@ -434,3 +434,17 @@ curl http://127.0.0.1:3100/api/health    # پروب سلامت خارجی
 - [ ] بکاپ شبانه‌ی cron فعال و `backups/` دوره‌ای به خارج از سرور rsync می‌شود
 - [ ] `docker compose down -v` ممنوع — فقط `down` یا `stop`
 
+
+## دریافت ایمیج پایه در صورت مسدودبودن Docker Hub
+
+همهٔ مراحل از یک ایمیج پایه استفاده می‌کنند. برای انتخاب نسخهٔ رسمی Node
+از مخزن عمومی Docker در Amazon ECR، در `.env.docker` اضافه کنید:
+
+```dotenv
+NODE_IMAGE=public.ecr.aws/docker/library/node:22-bookworm-slim
+```
+
+ابتدا دسترسی سرور را با `docker pull public.ecr.aws/docker/library/node:22-bookworm-slim`
+بررسی کنید، سپس `bash docker/deploy.sh --update` را اجرا کنید. این تنظیم
+فقط منبع ایمیج ساخت را عوض می‌کند و به تنظیمات عمومی Docker، دیتابیس و
+رسانه‌ها دست نمی‌زند. دسترسی شبکهٔ VPS به این رجیستری نیز لازم است.
