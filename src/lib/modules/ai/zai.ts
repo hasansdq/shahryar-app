@@ -8,6 +8,7 @@
 import ZAI from "z-ai-web-dev-sdk";
 import { db } from "@/lib/db";
 import { addMeteredUsage, estimateTokens, extractProviderUsage, ESTIMATED_IMAGE_TOKENS } from "@/lib/modules/tokens/meter";
+import { isReasoningChatModel, requestOpenAIChat } from "./openai-chat";
 
 let zaiInstance: Awaited<ReturnType<typeof ZAI.create>> | null = null;
 
@@ -104,29 +105,7 @@ async function customOpenAIRequest(
   messages: ChatMsg[],
   opts: { temperature?: number; maxTokens?: number }
 ): Promise<StandardChatResponse> {
-  const res = await fetch(`${cfg.baseUrl}/chat/completions`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${cfg.apiKey}`,
-    },
-    body: JSON.stringify({
-      model: cfg.model,
-      messages: messages.map((m) => ({ role: m.role, content: m.content })),
-      temperature: opts.temperature ?? 0.8,
-      max_tokens: Math.min(opts.maxTokens ?? 4096, cfg.maxTokens),
-    }),
-    signal: AbortSignal.timeout(CUSTOM_TIMEOUT_MS),
-  });
-  if (!res.ok) {
-    const body = await res.text().catch(() => "");
-    throw new Error(`custom-api ${res.status}: ${body.slice(0, 300)}`);
-  }
-  const json = (await res.json()) as {
-    choices?: Array<{ message?: { content?: string | null } }>;
-    usage?: { prompt_tokens?: number; completion_tokens?: number };
-    model?: string;
-  };
+  const json = await requestOpenAIChat(cfg, messages, opts, CUSTOM_TIMEOUT_MS);
   return {
     choices: [
       { message: { content: json.choices?.[0]?.message?.content ?? null, reasoning_content: null } },
@@ -382,7 +361,8 @@ export async function testCustomProvider(cfg: {
       : await customOpenAIRequest(
           { enabled: true, name: "test", baseUrl: cfg.baseUrl.replace(/\/+$/, ""), format: "openai", apiKey: cfg.apiKey, model: cfg.model, maxTokens: 4096 },
           messages,
-          { temperature: 0, maxTokens: 32 }
+          // Completion limits include hidden reasoning, not just the short reply.
+          { temperature: 0, maxTokens: isReasoningChatModel(cfg.model) ? 4096 : 32 }
         );
     const reply = res.choices?.[0]?.message?.content || "";
     if (!reply.trim()) {
