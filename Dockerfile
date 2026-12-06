@@ -35,7 +35,22 @@ ENV NEXT_TELEMETRY_DISABLED=1
 # (تشخیص/بارگذاری engine بدون کتابخانه‌های OpenSSL شکست می‌خورد —
 # توصیه‌ی رسمی مستندات Prisma برای ایمیج‌های debian-slim).
 # gosu برای سوییچ امن root → کاربر shahryar در entrypoint.
-RUN apt-get update \
+# Optional root URL hosting /debian and /debian-security (build only).
+ARG DEBIAN_MIRROR_ROOT=
+RUN set -eu; \
+ if [ -n "${DEBIAN_MIRROR_ROOT}" ]; then \
+   for source in /etc/apt/sources.list /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources; do \
+     [ -f "$source" ] || continue; \
+     sed -i \
+       -e "s|http://deb.debian.org|${DEBIAN_MIRROR_ROOT%/}|g" \
+       -e "s|https://deb.debian.org|${DEBIAN_MIRROR_ROOT%/}|g" \
+       -e "s|http://security.debian.org|${DEBIAN_MIRROR_ROOT%/}|g" \
+       -e "s|https://security.debian.org|${DEBIAN_MIRROR_ROOT%/}|g" \
+       "$source"; \
+   done; \
+ fi; \
+ printf '%s\n' 'Acquire::Retries "1";' 'Acquire::http::Timeout "25";' 'Acquire::https::Timeout "25";' > /etc/apt/apt.conf.d/80-shahryar-network; \
+ apt-get -o APT::Update::Error-Mode=any update \
  && apt-get install -y --no-install-recommends gosu openssl \
  && rm -rf /var/lib/apt/lists/* \
  && groupadd --gid 1001 shahryar \

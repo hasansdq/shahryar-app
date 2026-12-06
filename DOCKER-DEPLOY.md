@@ -448,3 +448,18 @@ NODE_IMAGE=public.ecr.aws/docker/library/node:22-bookworm-slim
 بررسی کنید، سپس `bash docker/deploy.sh --update` را اجرا کنید. این تنظیم
 فقط منبع ایمیج ساخت را عوض می‌کند و به تنظیمات عمومی Docker، دیتابیس و
 رسانه‌ها دست نمی‌زند. دسترسی شبکهٔ VPS به این رجیستری نیز لازم است.
+
+## توقف ساخت روی apt-get update
+
+مخزن بسته‌های داخل ایمیج Debian مستقل از رجیستری ایمیج Node است.
+اگر دسترسی به deb.debian.org مشکل داشت، در `.env.docker` اضافه کنید:
+
+```dotenv
+DEBIAN_MIRROR_ROOT=http://mirror.arvancloud.ir
+```
+
+سپس `bash docker/deploy.sh --update` را تکرار کنید. مخازن اصلی و امنیتی
+داخل ایمیج با حفظ suiteها، componentها و کلیدهای امضای Debian تغییر
+می‌کنند. timeout هر اتصال APT برابر ۲۵ ثانیه و تعداد retry برابر ۱ است؛
+این timeout سقف کل زمان ساخت نیست. خطای دریافت index باعث توقف ساخت
+می‌شود. این تنظیم به مخازن Ubuntu میزبان و داده‌های سایت دست نمی‌زند.
